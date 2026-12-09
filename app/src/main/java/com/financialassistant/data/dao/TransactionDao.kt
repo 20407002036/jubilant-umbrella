@@ -35,6 +35,9 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE simSlot = :simSlot ORDER BY timestamp DESC")
     fun getBySim(simSlot: Int): Flow<List<TransactionEntity>>
 
+    @Query("SELECT * FROM transactions WHERE type != 'RECEIVED' AND type != 'UNKNOWN' AND note = '' ORDER BY timestamp DESC")
+    fun getUnlabeledOutgoing(): Flow<List<TransactionEntity>>
+
     @Query("UPDATE transactions SET simSlot = :simSlot WHERE id = :id")
     suspend fun updateSimSlot(id: Long, simSlot: Int)
 
@@ -43,6 +46,9 @@ interface TransactionDao {
 
     @Query("UPDATE transactions SET note = :note WHERE receiptNumber = :receiptNumber")
     suspend fun updateNote(receiptNumber: String, note: String)
+
+    @Query("UPDATE transactions SET category = :category WHERE receiptNumber = :receiptNumber")
+    suspend fun updateCategory(receiptNumber: String, category: String)
 
     @Query("UPDATE transactions SET syncedAt = 0 WHERE receiptNumber = :receiptNumber")
     suspend fun resetSynced(receiptNumber: String)

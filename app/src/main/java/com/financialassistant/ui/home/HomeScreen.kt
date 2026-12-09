@@ -70,6 +70,16 @@ fun HomeScreen(
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
+            uiState.pendingPurpose?.let { pending ->
+                item {
+                    PendingPurposeCard(
+                        transaction = pending,
+                        pendingCount = uiState.pendingPurposeCount,
+                        onLabelClick = { onNavigateToDetails(pending.receiptNumber) }
+                    )
+                }
+            }
+
             // Hero Deep-Plum Summary Card (Luma signature gradient)
             item {
                 PeriodHeroCard(
@@ -151,6 +161,61 @@ fun HomeScreen(
 
             item {
                 Spacer(modifier = Modifier.height(12.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun PendingPurposeCard(
+    transaction: TransactionEntity,
+    pendingCount: Int,
+    onLabelClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(24.dp),
+        color = LumaSecondaryContainer,
+        border = BorderStroke(1.dp, LumaOutlineVariant.copy(alpha = 0.45f))
+    ) {
+        Column(
+            modifier = Modifier.padding(18.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Label this spending",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                if (pendingCount > 1) {
+                    Text(
+                        text = "+${pendingCount - 1} more",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = LumaPrimary
+                    )
+                }
+            }
+            Text(
+                text = String.format("KES %,.2f to %s", transaction.amount, transaction.recipient),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = "What was this for? Adding a purpose makes spending reports accurate.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Button(
+                onClick = onLabelClick,
+                colors = ButtonDefaults.buttonColors(containerColor = LumaPrimary, contentColor = LumaOnPrimary),
+                shape = RoundedCornerShape(999.dp)
+            ) {
+                Text("Add purpose", fontWeight = FontWeight.Bold)
             }
         }
     }

@@ -3,6 +3,8 @@ package com.financialassistant.ui.details
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -24,7 +26,7 @@ import com.financialassistant.viewmodel.DetailsViewModel
 import java.text.SimpleDateFormat
 import java.util.*
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun DetailsScreen(
     receiptNumber: String,
@@ -188,10 +190,31 @@ fun DetailsScreen(
                         )
                         if (isOutflow) {
                             Text(
-                                text = "Add a purpose and it will be saved to the MoneyOut tab in your sheet.",
+                                text = "Add a purpose and it will be saved to the MoneyOut tab in your sheet. This helps spending reports be accurate.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
+
+                            val suggestions = viewModel.suggestionsFor(currentTx)
+                            if (suggestions.isNotEmpty()) {
+                                Text(
+                                    text = "Suggestions",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                FlowRow(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                                ) {
+                                    suggestions.forEach { suggestion ->
+                                        AssistChip(
+                                            onClick = { viewModel.applySuggestion(suggestion) },
+                                            label = { Text(suggestion) }
+                                        )
+                                    }
+                                }
+                            }
                         }
                         OutlinedTextField(
                             value = note,

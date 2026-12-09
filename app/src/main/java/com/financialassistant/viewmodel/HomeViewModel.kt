@@ -53,6 +53,8 @@ data class HomeUiState(
     val monthlyIncome: Double = 0.0,
     val monthlyExpenses: Double = 0.0,
     val spendingByCategory: List<CategorySpend> = emptyList(),
+    val pendingPurpose: TransactionEntity? = null,
+    val pendingPurposeCount: Int = 0,
     val isLoading: Boolean = true
 )
 
@@ -70,6 +72,7 @@ class HomeViewModel @Inject constructor(
         repository.getAllCategories().map { it as Any },
         repository.getIncomingSumSince(startOfMonth).map { it as Any },
         repository.getOutgoingSumSince(startOfMonth).map { it as Any },
+        repository.getUnlabeledOutgoing().map { it as Any },
         _reportType.map { it as Any },
         _timeRange.map { it as Any },
         _selectedBarIndex.map { it as Any }
@@ -79,9 +82,10 @@ class HomeViewModel @Inject constructor(
         val categories = values[1] as List<CategoryEntity>
         val incoming = values[2] as Double
         val outgoing = values[3] as Double
-        val reportType = values[4] as ReportType
-        val timeRange = values[5] as TimeRange
-        val selectedBarIndex = values[6] as Int
+        val unlabeledOutgoing = values[4] as List<TransactionEntity>
+        val reportType = values[5] as ReportType
+        val timeRange = values[6] as TimeRange
+        val selectedBarIndex = values[7] as Int
 
         val categoryColorMap = categories.associate { it.name to it.colorHex }
 
@@ -113,6 +117,8 @@ class HomeViewModel @Inject constructor(
             monthlyIncome = incoming,
             monthlyExpenses = outgoing,
             spendingByCategory = categorySpendList,
+            pendingPurpose = unlabeledOutgoing.firstOrNull(),
+            pendingPurposeCount = unlabeledOutgoing.size,
             isLoading = false
         )
     }.stateIn(

@@ -34,6 +34,9 @@ class TransactionRepositoryImpl @Inject constructor(
     override fun getBySim(simSlot: Int): Flow<List<TransactionEntity>> =
         transactionDao.getBySim(simSlot)
 
+    override fun getUnlabeledOutgoing(): Flow<List<TransactionEntity>> =
+        transactionDao.getUnlabeledOutgoing()
+
     override fun getIncomingSumSince(startTime: Long): Flow<Double> =
         transactionDao.getIncomingSumSince(startTime).map { it ?: 0.0 }
 
@@ -126,6 +129,10 @@ class TransactionRepositoryImpl @Inject constructor(
 
     override suspend fun updateTransactionNote(receiptNumber: String, note: String) {
         transactionDao.updateNote(receiptNumber, note)
+    }
+
+    override suspend fun updateTransactionCategory(receiptNumber: String, category: String) {
+        transactionDao.updateCategory(receiptNumber, category)
     }
 
     override suspend fun resetTransactionSynced(receiptNumber: String) {
