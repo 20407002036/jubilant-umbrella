@@ -1,18 +1,21 @@
 package com.financialassistant.ui.home
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowForward
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -22,8 +25,8 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -48,124 +51,203 @@ fun HomeScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
-    Scaffold(
-        topBar = {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(DarkBackground)
-                    .statusBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Reports",
-                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
-                    color = TextPrimary
+    if (uiState.isLoading) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(LumaBackground),
+            contentAlignment = Alignment.Center
+        ) {
+            CircularProgressIndicator(color = LumaPrimary)
+        }
+    } else {
+        val periodTotal = uiState.chartData.sumOf { it.amount }
+
+        LazyColumn(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(LumaBackground),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp)
+        ) {
+            // Hero Deep-Plum Summary Card (Luma signature gradient)
+            item {
+                PeriodHeroCard(
+                    reportType = uiState.reportType,
+                    periodLabel = uiState.periodLabel,
+                    totalAmount = periodTotal,
+                    transactionCount = uiState.filteredTransactions.size,
+                    onSeeAllClick = onNavigateToTransactions
                 )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(
-                        onClick = onNavigateToIncoming,
-                        colors = IconButtonDefaults.iconButtonColors(contentColor = TextPrimary)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.CallReceived,
-                            contentDescription = "My lines",
-                            modifier = Modifier.size(26.dp)
+            }
+
+            // Report Type Dropdown
+            item {
+                ReportTypeDropdown(
+                    selectedType = uiState.reportType,
+                    onTypeSelected = { viewModel.setReportType(it) }
+                )
+            }
+
+            // Time Range Selector
+            item {
+                TimeRangeSelector(
+                    selectedRange = uiState.timeRange,
+                    onRangeSelected = { viewModel.setTimeRange(it) }
+                )
+            }
+
+            // Bar Chart
+            item {
+                BarChartCard(
+                    chartData = uiState.chartData,
+                    selectedIndex = uiState.selectedBarIndex,
+                    onBarSelected = { viewModel.setSelectedBar(it) }
+                )
+            }
+
+            // Transaction Breakdown Header
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text(
+                            text = "Transactions",
+                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = uiState.periodLabel,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    IconButton(
-                        onClick = onNavigateToSettings,
-                        colors = IconButtonDefaults.iconButtonColors(contentColor = TextPrimary)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Settings,
-                            contentDescription = "Settings",
-                            modifier = Modifier.size(26.dp)
+                    TextButton(onClick = onNavigateToTransactions) {
+                        Text(
+                            text = "See all",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = LumaPrimary
                         )
                     }
                 }
             }
-        },
-        containerColor = DarkBackground
-    ) { innerPadding ->
-        if (uiState.isLoading) {
-            Box(
-                modifier = Modifier.fillMaxSize().background(DarkBackground),
-                contentAlignment = Alignment.Center
-            ) {
-                CircularProgressIndicator(color = EmeraldPrimary)
+
+            // Transaction List or Empty State
+            if (uiState.filteredTransactions.isEmpty()) {
+                item {
+                    EmptyState()
+                }
+            } else {
+                itemsIndexed(uiState.filteredTransactions) { _, transaction ->
+                    TransactionRowItem(
+                        transaction = transaction,
+                        onClick = { onNavigateToDetails(transaction.receiptNumber) }
+                    )
+                }
             }
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-                    .padding(horizontal = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
-            ) {
-                // Report Type Dropdown
-                item {
-                    ReportTypeDropdown(
-                        selectedType = uiState.reportType,
-                        onTypeSelected = { viewModel.setReportType(it) }
-                    )
-                }
 
-                // Time Range Selector
-                item {
-                    TimeRangeSelector(
-                        selectedRange = uiState.timeRange,
-                        onRangeSelected = { viewModel.setTimeRange(it) }
-                    )
-                }
+            item {
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+        }
+    }
+}
 
-                // Bar Chart
-                item {
-                    BarChartCard(
-                        chartData = uiState.chartData,
-                        selectedIndex = uiState.selectedBarIndex,
-                        onBarSelected = { viewModel.setSelectedBar(it) }
+@Composable
+private fun PeriodHeroCard(
+    reportType: ReportType,
+    periodLabel: String,
+    totalAmount: Double,
+    transactionCount: Int,
+    onSeeAllClick: () -> Unit
+) {
+    Surface(
+        modifier = Modifier
+            .fillMaxWidth()
+            .shadow(
+                elevation = 10.dp,
+                shape = RoundedCornerShape(28.dp),
+                ambientColor = LumaPrimary.copy(alpha = 0.28f),
+                spotColor = LumaPrimary.copy(alpha = 0.28f)
+            ),
+        shape = RoundedCornerShape(28.dp),
+        color = Color.Transparent
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(
+                    Brush.linearGradient(
+                        colors = listOf(CardGradientStart, CardGradientMid, CardGradientEnd)
                     )
-                }
-
-                // Period Label
-                item {
-                    Text(
-                        text = uiState.periodLabel,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary,
-                        modifier = Modifier.padding(horizontal = 4.dp)
-                    )
-                }
-
-                // Transaction Breakdown Header
-                item {
-                    Text(
-                        text = "Transactions",
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                        color = TextPrimary
-                    )
-                }
-
-                // Transaction List or Empty State
-                if (uiState.filteredTransactions.isEmpty()) {
-                    item {
-                        EmptyState()
-                    }
-                } else {
-                    itemsIndexed(uiState.filteredTransactions) { _, transaction ->
-                        TransactionRowItem(
-                            transaction = transaction,
-                            onClick = { onNavigateToDetails(transaction.receiptNumber) }
+                )
+                .padding(22.dp)
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(Color.White.copy(alpha = 0.14f))
+                            .padding(horizontal = 12.dp, vertical = 5.dp)
+                    ) {
+                        Text(
+                            text = reportType.label.uppercase(),
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = LumaPrimaryFixed,
+                                letterSpacing = 1.sp
+                            )
                         )
                     }
+
+                    Text(
+                        text = periodLabel,
+                        style = MaterialTheme.typography.labelMedium,
+                        color = LumaOnPrimaryContainer
+                    )
                 }
 
-                // Bottom spacer
-                item {
-                    Spacer(modifier = Modifier.height(24.dp))
+                Column {
+                    Text(
+                        text = String.format("KES %,.2f", totalAmount),
+                        style = MaterialTheme.typography.displayLarge.copy(fontSize = 32.sp),
+                        color = LumaOnPrimary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "$transactionCount ${if (transactionCount == 1) "entry" else "entries"} in selected view",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = LumaOnPrimaryContainer
+                    )
+                }
+
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(Color.White.copy(alpha = 0.16f))
+                        .clickable { onSeeAllClick() }
+                        .padding(horizontal = 14.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Text(
+                        text = "Explore full activity",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = LumaOnPrimary
+                    )
+                    Icon(
+                        imageVector = Icons.Rounded.ArrowForward,
+                        contentDescription = null,
+                        tint = LumaOnPrimary,
+                        modifier = Modifier.size(15.dp)
+                    )
                 }
             }
         }
@@ -188,19 +270,19 @@ fun ReportTypeDropdown(
             value = selectedType.label,
             onValueChange = {},
             readOnly = true,
-            label = { Text("Report Type", color = TextSecondary) },
+            label = { Text("Report Category") },
             trailingIcon = {
                 ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded)
             },
             colors = OutlinedTextFieldDefaults.colors(
-                focusedTextColor = TextPrimary,
-                unfocusedTextColor = TextPrimary,
-                focusedBorderColor = EmeraldPrimary,
-                unfocusedBorderColor = BorderColor,
-                focusedContainerColor = DarkSurface,
-                unfocusedContainerColor = DarkSurface,
-                focusedLabelColor = TextSecondary,
-                unfocusedLabelColor = TextSecondary
+                focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
+                focusedBorderColor = LumaPrimary,
+                unfocusedBorderColor = LumaOutlineVariant,
+                focusedContainerColor = LumaSurfaceContainerLowest,
+                unfocusedContainerColor = LumaSurfaceContainerLowest,
+                focusedLabelColor = LumaPrimary,
+                unfocusedLabelColor = MaterialTheme.colorScheme.onSurfaceVariant
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -210,37 +292,33 @@ fun ReportTypeDropdown(
 
         ExposedDropdownMenu(
             expanded = expanded,
-            onDismissRequest = { expanded = false }
+            onDismissRequest = { expanded = false },
+            modifier = Modifier.background(LumaSurfaceContainerLowest)
         ) {
-            Column(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(DarkSurface)
-            ) {
-                ReportType.entries.forEach { type ->
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                text = type.label,
-                                color = if (type == selectedType) EmeraldPrimary else TextPrimary
+            ReportType.entries.forEach { type ->
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = type.label,
+                            fontWeight = if (type == selectedType) FontWeight.SemiBold else FontWeight.Normal,
+                            color = if (type == selectedType) LumaPrimary else MaterialTheme.colorScheme.onSurface
+                        )
+                    },
+                    onClick = {
+                        onTypeSelected(type)
+                        expanded = false
+                    },
+                    leadingIcon = if (type == selectedType) {
+                        {
+                            Icon(
+                                Icons.Default.Check,
+                                contentDescription = null,
+                                tint = LumaPrimary,
+                                modifier = Modifier.size(18.dp)
                             )
-                        },
-                        onClick = {
-                            onTypeSelected(type)
-                            expanded = false
-                        },
-                        leadingIcon = if (type == selectedType) {
-                            {
-                                Icon(
-                                    Icons.Default.Check,
-                                    contentDescription = null,
-                                    tint = EmeraldPrimary,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                            }
-                        } else null
-                    )
-                }
+                        }
+                    } else null
+                )
             }
         }
     }
@@ -251,40 +329,48 @@ fun TimeRangeSelector(
     selectedRange: TimeRange,
     onRangeSelected: (TimeRange) -> Unit
 ) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(DarkSurface)
-            .padding(4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(999.dp),
+        color = LumaSurfaceContainerLow,
+        border = BorderStroke(1.dp, LumaOutlineVariant.copy(alpha = 0.5f))
     ) {
-        TimeRange.entries.forEach { range ->
-            val isSelected = range == selectedRange
-            val bgColor by animateFloatAsState(
-                targetValue = if (isSelected) 1f else 0f,
-                animationSpec = tween(200),
-                label = "bg"
-            )
-
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(
-                        lerp(DarkSurfaceVariant, FilterActiveBg, bgColor)
-                    )
-                    .clickable { onRangeSelected(range) }
-                    .padding(vertical = 12.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = range.label,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium
-                    ),
-                    color = if (isSelected) TextPrimary else TextSecondary
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(4.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            TimeRange.entries.forEach { range ->
+                val isSelected = range == selectedRange
+                val pillColor by animateColorAsState(
+                    targetValue = if (isSelected) LumaPrimary else Color.Transparent,
+                    animationSpec = tween(220),
+                    label = "range_pill"
                 )
+                val textColor by animateColorAsState(
+                    targetValue = if (isSelected) LumaOnPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    animationSpec = tween(220),
+                    label = "range_text"
+                )
+
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(999.dp))
+                        .background(pillColor)
+                        .clickable { onRangeSelected(range) }
+                        .padding(vertical = 10.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = range.label,
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+                        ),
+                        color = textColor
+                    )
+                }
             }
         }
     }
@@ -304,42 +390,53 @@ fun BarChartCard(
         animatedProgress.animateTo(1f, animationSpec = tween(600))
     }
 
-    Card(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .shadow(8.dp, RoundedCornerShape(24.dp)),
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
-        shape = RoundedCornerShape(24.dp)
+            .shadow(
+                elevation = 4.dp,
+                shape = RoundedCornerShape(24.dp),
+                ambientColor = LumaPrimary.copy(alpha = 0.08f)
+            ),
+        color = LumaSurfaceContainerLowest,
+        shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, LumaOutlineVariant.copy(alpha = 0.45f))
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
-            // Selected value badge
-            if (selectedIndex < chartData.size && chartData[selectedIndex].amount > 0) {
-                val badgeText = String.format("KES %,.0f", chartData[selectedIndex].amount)
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Spending Rhythm",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                if (selectedIndex < chartData.size && chartData[selectedIndex].amount > 0) {
+                    val badgeText = String.format("KES %,.0f", chartData[selectedIndex].amount)
                     Box(
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(ChartBadgeBg)
-                            .padding(horizontal = 12.dp, vertical = 6.dp)
+                            .clip(RoundedCornerShape(999.dp))
+                            .background(LumaCreditBannerBg)
+                            .padding(horizontal = 12.dp, vertical = 5.dp)
                     ) {
                         Text(
                             text = badgeText,
-                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                            color = TextPrimary
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = LumaPrimary
                         )
                     }
                 }
-                Spacer(modifier = Modifier.height(12.dp))
             }
 
-            // Chart Canvas with clickable overlay
-            val barColor = ChartBarBlue
-            val barSelectedColor = ChartBarBlueSelected
-            val barInactiveColor = ChartBarDefault
-            val labelColor = TextSecondary
+            Spacer(modifier = Modifier.height(16.dp))
+
+            val barColor = ChartBarLavender
+            val barSelectedColor = LumaPrimary
+            val barInactiveColor = LumaSurfaceContainerHigh
+            val labelColor = LumaOutline
 
             Box(
                 modifier = Modifier
@@ -356,7 +453,7 @@ fun BarChartCard(
                     val totalSpacing = spacing * (barCount + 1)
                     val barWidth = (size.width - totalSpacing) / barCount
                     val chartHeight = size.height - 30.dp.toPx()
-                    val cornerRadius = 8.dp.toPx()
+                    val cornerRadius = 10.dp.toPx()
 
                     chartData.forEachIndexed { index, barData ->
                         val normalizedHeight = if (maxAmount > 0) {
@@ -375,16 +472,16 @@ fun BarChartCard(
                         drawRoundRect(
                             color = color,
                             topLeft = Offset(x, y),
-                            size = Size(barWidth, normalizedHeight.coerceAtLeast(4.dp.toPx())),
+                            size = Size(barWidth, normalizedHeight.coerceAtLeast(6.dp.toPx())),
                             cornerRadius = CornerRadius(cornerRadius, cornerRadius)
                         )
 
                         if (index == selectedIndex && normalizedHeight > 0) {
                             drawRoundRect(
-                                color = barSelectedColor.copy(alpha = 0.3f),
-                                topLeft = Offset(x - 2.dp.toPx(), y - 2.dp.toPx()),
-                                size = Size(barWidth + 4.dp.toPx(), normalizedHeight + 4.dp.toPx()),
-                                cornerRadius = CornerRadius(cornerRadius + 2.dp.toPx(), cornerRadius + 2.dp.toPx()),
+                                color = LumaPrimary.copy(alpha = 0.22f),
+                                topLeft = Offset(x - 3.dp.toPx(), y - 3.dp.toPx()),
+                                size = Size(barWidth + 6.dp.toPx(), normalizedHeight + 6.dp.toPx()),
+                                cornerRadius = CornerRadius(cornerRadius + 3.dp.toPx(), cornerRadius + 3.dp.toPx()),
                                 style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx())
                             )
                         }
@@ -394,8 +491,9 @@ fun BarChartCard(
                                 textSize = 12.sp.toPx()
                                 textAlign = android.graphics.Paint.Align.CENTER
                                 isAntiAlias = true
+                                isFakeBoldText = index == selectedIndex
                             }
-                            paint.color = labelColor.toArgb()
+                            paint.color = (if (index == selectedIndex) LumaPrimary else labelColor).toArgb()
                             drawText(
                                 barData.label,
                                 x + barWidth / 2,
@@ -406,7 +504,6 @@ fun BarChartCard(
                     }
                 }
 
-                // Clickable overlay for each bar
                 if (chartData.isNotEmpty()) {
                     Row(modifier = Modifier.fillMaxSize()) {
                         chartData.forEachIndexed { index, _ ->
@@ -426,26 +523,35 @@ fun BarChartCard(
 
 @Composable
 fun EmptyState() {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(DarkSurface)
-            .padding(32.dp),
-        contentAlignment = Alignment.Center
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = LumaSurfaceContainerLowest,
+        shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, LumaOutlineVariant.copy(alpha = 0.45f))
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                imageVector = Icons.Default.BarChart,
-                contentDescription = null,
-                tint = TextMuted,
-                modifier = Modifier.size(48.dp)
-            )
+        Column(
+            modifier = Modifier.padding(32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(LumaCreditBannerBg),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Default.BarChart,
+                    contentDescription = null,
+                    tint = LumaPrimary,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = "No financial activity recorded\nfor this period.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
         }
@@ -463,76 +569,117 @@ fun TransactionRowItem(transaction: TransactionEntity, onClick: () -> Unit) {
     val iconBg: Color
 
     if (isInflow) {
-        icon = Icons.Default.ArrowDownward
-        iconColor = TealInflow
-        iconBg = TealInflow.copy(alpha = 0.15f)
+        icon = Icons.Rounded.ArrowDownward
+        iconColor = CashFlowInGreen
+        iconBg = Color(0xFFE6F4EA)
     } else {
-        icon = when (transaction.category) {
-            "Groceries" -> Icons.Default.ShoppingCart
-            "Food" -> Icons.Default.Restaurant
-            "Transport" -> Icons.Default.DirectionsCar
-            "Utilities" -> Icons.Default.FlashOn
-            "Airtime" -> Icons.Default.PhoneAndroid
-            "Savings" -> Icons.Default.AccountBalanceWallet
-            "Entertainment" -> Icons.Default.Movie
-            else -> Icons.Default.ReceiptLong
+        when (transaction.category) {
+            "Groceries" -> {
+                icon = Icons.Default.ShoppingCart
+                iconColor = CategoryDiningFg
+                iconBg = CategoryDiningBg
+            }
+            "Food" -> {
+                icon = Icons.Default.Restaurant
+                iconColor = CategoryDiningFg
+                iconBg = CategoryDiningBg
+            }
+            "Transport" -> {
+                icon = Icons.Default.DirectionsCar
+                iconColor = CategoryTravelFg
+                iconBg = CategoryTravelBg
+            }
+            "Utilities" -> {
+                icon = Icons.Default.FlashOn
+                iconColor = LumaPrimary
+                iconBg = CategoryEssentialsBg
+            }
+            "Airtime" -> {
+                icon = Icons.Default.PhoneAndroid
+                iconColor = CategoryTravelFg
+                iconBg = CategoryTravelBg
+            }
+            "Savings" -> {
+                icon = Icons.Default.AccountBalanceWallet
+                iconColor = LumaPrimary
+                iconBg = LumaCreditBannerBg
+            }
+            "Entertainment" -> {
+                icon = Icons.Default.Movie
+                iconColor = LumaPrimary
+                iconBg = CategoryEssentialsBg
+            }
+            else -> {
+                icon = Icons.Default.ReceiptLong
+                iconColor = LumaPrimary
+                iconBg = LumaCreditBannerBg
+            }
         }
-        iconColor = CoralExpense
-        iconBg = CoralExpense.copy(alpha = 0.15f)
     }
 
-    Row(
+    Surface(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(DarkSurface)
-            .clickable { onClick() }
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .clip(RoundedCornerShape(20.dp))
+            .clickable { onClick() },
+        color = LumaSurfaceContainerLowest,
+        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(1.dp, LumaOutlineVariant.copy(alpha = 0.4f))
     ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(iconBg),
-            contentAlignment = Alignment.Center
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = transaction.category,
-                tint = iconColor,
-                modifier = Modifier.size(22.dp)
-            )
-        }
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(iconBg),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = transaction.category,
+                    tint = iconColor,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
 
-        Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(14.dp))
 
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = transaction.recipient,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                color = TextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = "$dateString • ${transaction.provider}",
-                style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary
-            )
-        }
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = transaction.recipient,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = "$dateString • ${transaction.provider}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
 
-        Column(horizontalAlignment = Alignment.End) {
-            Text(
-                text = String.format("${if (isInflow) "+" else "-"}KES %,.2f", transaction.amount),
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                color = if (isInflow) TealInflow else TextPrimary
-            )
-            Text(
-                text = transaction.category,
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                color = TextSecondary
-            )
+            Spacer(modifier = Modifier.width(10.dp))
+
+            Column(horizontalAlignment = Alignment.End) {
+                Text(
+                    text = String.format("${if (isInflow) "+" else "-"}KES %,.2f", transaction.amount),
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                    color = if (isInflow) CashFlowInGreen else MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = transaction.category,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = LumaOutline
+                )
+            }
         }
     }
 }

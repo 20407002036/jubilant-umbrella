@@ -36,6 +36,7 @@ data class SettingsUiState(
     val trackedSlot: Int = TrackedLinePreferences.SLOT_UNSPECIFIED,
     val trackingMessage: String? = null,
     val sheetSyncEnabled: Boolean = false,
+    val sheetOutSyncEnabled: Boolean = true,
     val sheetSyncUrl: String = "",
     val sheetSyncSecret: String = "",
     val sheetSyncMessage: String? = null,
@@ -153,6 +154,7 @@ class SettingsViewModel @Inject constructor(
     private fun restoreSheetSync() {
         _uiState.value = _uiState.value.copy(
             sheetSyncEnabled = googleSheetSyncPreferences.enabled.value,
+            sheetOutSyncEnabled = googleSheetSyncPreferences.outEnabled.value,
             sheetSyncUrl = googleSheetSyncPreferences.webAppUrl.value,
             sheetSyncSecret = googleSheetSyncPreferences.secret.value
         )
@@ -165,6 +167,15 @@ class SettingsViewModel @Inject constructor(
         )
         // Persist the switch immediately; the endpoint and secret still need Save.
         googleSheetSyncPreferences.setEnabled(enabled)
+    }
+
+    fun onSheetOutSyncEnabledChange(enabled: Boolean) {
+        _uiState.value = _uiState.value.copy(
+            sheetOutSyncEnabled = enabled,
+            sheetSyncMessage = null
+        )
+        // Persist the switch immediately; the endpoint and secret still need Save.
+        googleSheetSyncPreferences.setOutEnabled(enabled)
     }
 
     fun onSheetSyncUrlChange(value: String) {
@@ -184,6 +195,7 @@ class SettingsViewModel @Inject constructor(
     /** Persists the Google Sheet endpoint and shared secret. */
     fun saveSheetSync() {
         val url = _uiState.value.sheetSyncUrl.trim()
+        val secret = _uiState.value.sheetSyncSecret.trim()
         if (url.isNotEmpty() && !url.startsWith("https://")) {
             _uiState.value = _uiState.value.copy(
                 sheetSyncMessage = "The web app URL must start with https://."
@@ -194,25 +206,31 @@ class SettingsViewModel @Inject constructor(
         googleSheetSyncPreferences.save(
             enabled = _uiState.value.sheetSyncEnabled,
             webAppUrl = url,
-            secret = _uiState.value.sheetSyncSecret
+            secret = secret
         )
 
         _uiState.value = _uiState.value.copy(
             sheetSyncUrl = url,
+            sheetSyncSecret = secret,
             sheetSyncMessage = when {
-                !_uiState.value.sheetSyncEnabled ->
-                    "Saved. Turn on sync to start logging incoming payments."
+                !_uiState.value.sheetSyncEnabled && !_uiState.value.sheetOutSyncEnabled ->
+                    "Saved. Turn on at least one sync option to start logging transactions."
                 url.isBlank() ->
                     "Saved. Add the Apps Script web app URL to start."
                 else ->
-                    "Saved. Money received on your tracked line will be added to the sheet."
+                    buildString {
+                        append("Saved. ")
+                        if (_uiState.value.sheetSyncEnabled) append("Money received on your tracked line goes to the ledger. ")
+                        if (_uiState.value.sheetOutSyncEnabled) append("Money out goes to the MoneyOut tab.")
+                    }.trim()
             }
         )
     }
 
-    /** Appends a test row so the user can confirm the script and secret work. */
+    /** Checks that the web app URL and shared secret are reachable. */
     fun sendSheetSyncTestRow() {
         val url = _uiState.value.sheetSyncUrl.trim()
+        val secret = _uiState.value.sheetSyncSecret.trim()
         if (!url.startsWith("https://")) {
             _uiState.value = _uiState.value.copy(
                 sheetSyncMessage = "Add the https:// Apps Script web app URL first."
@@ -223,20 +241,22 @@ class SettingsViewModel @Inject constructor(
         googleSheetSyncPreferences.save(
             enabled = _uiState.value.sheetSyncEnabled,
             webAppUrl = url,
-            secret = _uiState.value.sheetSyncSecret
+            secret = secret
         )
         _uiState.value = _uiState.value.copy(
+            sheetSyncUrl = url,
+            sheetSyncSecret = secret,
             sheetSyncTesting = true,
-            sheetSyncMessage = "Sending a test row..."
+            sheetSyncMessage = "Checking the connection..."
         )
 
         viewModelScope.launch {
             val message = when (val outcome = incomeSyncClient.sendTest()) {
-                SyncOutcome.Success -> "Test row sent. Check your sheet."
+                SyncOutcome.Success -> "Test request accepted. The script is reachable."
                 SyncOutcome.NotConfigured -> "Add the Apps Script web app URL first."
                 SyncOutcome.Unauthorized -> "The secret did not match the script."
                 is SyncOutcome.Rejected -> "The script rejected the request: ${outcome.message ?: "HTTP ${outcome.code}"}."
-                is SyncOutcome.Retry -> "Could not reach the script. Check the URL and your connection."
+                is SyncOutcome.Retry -> "Could not reach the script. Check the /exec URL, access, and deployment."
             }
             _uiState.value = _uiState.value.copy(
                 sheetSyncTesting = false,

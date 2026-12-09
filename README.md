@@ -75,3 +75,16 @@ Here is a breakdown of the structural components implemented in the repository:
    * Go to **Settings** in the app.
    * Click **Grant SMS Permissions** to allow the app to listen for incoming messages.
    * Click **Scan Inbox Now** to import all past financial SMS history from M-PESA, KCB, Equity, ABSA, and Co-op Bank.
+
+---
+
+## Google Sheet sync (income and money out)
+
+The app posts transactions to the Apps Script web app configured in **Settings → Google Sheet Sync**:
+
+- **Sync money in:** incoming payments on the tracked line go to the contribution ledger (`Payments` → `Allocations`).
+- **Sync money out:** `SENT`, `PAYBILL`, `WITHDRAWAL`, `UTILITY` and `AIRTIME` messages on the tracked line are written to a separate **`MoneyOut`** tab. They never enter member allocation.
+- Open any transaction and type its purpose under **"What was this for?"**. For outgoing money this updates the matching `MoneyOut` row by receipt (upsert), so re-syncing never duplicates a row.
+- The **Summary** tab shows overall **Collected**, **Sent**, and **Remaining** (Collected − Sent), plus per-month Sent/Remaining columns.
+
+Deployment details are in [apps-script/SETUP.md](apps-script/SETUP.md). The script is [apps-script/contribution-ledger.gs](apps-script/contribution-ledger.gs).
