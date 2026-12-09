@@ -14,20 +14,27 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 /**
- * Queues one sync job per incoming payment. Unique work names prevent duplicate
- * jobs when the same SMS is processed more than once.
+ * Queues one sync job per transaction. Unique work names prevent duplicate jobs
+ * when the same SMS is processed more than once, and also cover re-syncs after the
+ * user edits a transaction's purpose.
  */
 @Singleton
-class IncomeSyncScheduler @Inject constructor(
+class SheetSyncScheduler @Inject constructor(
     @ApplicationContext context: Context
 ) {
     private val workManager = WorkManager.getInstance(context)
 
+    init {
+        // Older builds queued jobs for a worker class that no longer exists after
+        // the sync plumbing was generalised. Drop any leftovers on upgrade.
+        workManager.cancelAllWorkByTag("google_sheet_income_sync")
+    }
+
     fun enqueue(receiptNumber: String) {
         if (receiptNumber.isBlank()) return
 
-        val request = OneTimeWorkRequestBuilder<IncomeSyncWorker>()
-            .setInputData(workDataOf(IncomeSyncWorker.KEY_RECEIPT_NUMBER to receiptNumber))
+        val request = OneTimeWorkRequestBuilder<SheetSyncWorker>()
+            .setInputData(workDataOf(SheetSyncWorker.KEY_RECEIPT_NUMBER to receiptNumber))
             .setConstraints(
                 Constraints.Builder()
                     .setRequiredNetworkType(NetworkType.CONNECTED)
@@ -49,8 +56,8 @@ class IncomeSyncScheduler @Inject constructor(
     }
 
     private companion object {
-        const val TAG = "google_sheet_income_sync"
-        const val UNIQUE_PREFIX = "income-sync-"
+        const val TAG = "google_sheet_sync"
+        const val UNIQUE_PREFIX = "sheet-sync-"
         const val MIN_BACKOFF_SECONDS = 30L
     }
 }

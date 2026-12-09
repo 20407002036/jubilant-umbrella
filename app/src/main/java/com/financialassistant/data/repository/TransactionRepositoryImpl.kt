@@ -124,6 +124,14 @@ class TransactionRepositoryImpl @Inject constructor(
         transactionDao.markSynced(receiptNumber, syncedAt)
     }
 
+    override suspend fun updateTransactionNote(receiptNumber: String, note: String) {
+        transactionDao.updateNote(receiptNumber, note)
+    }
+
+    override suspend fun resetTransactionSynced(receiptNumber: String) {
+        transactionDao.resetSynced(receiptNumber)
+    }
+
     override suspend fun deleteTransaction(transaction: TransactionEntity) {
         transactionDao.deleteTransaction(transaction)
     }

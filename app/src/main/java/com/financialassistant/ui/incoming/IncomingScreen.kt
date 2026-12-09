@@ -3,10 +3,12 @@ package com.financialassistant.ui.incoming
 import android.Manifest
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -57,76 +59,56 @@ fun IncomingScreen(
         viewModel.refreshLines()
     }
 
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("My Lines", fontWeight = FontWeight.Bold, color = TextPrimary) },
-                navigationIcon = {
-                    IconButton(onClick = onNavigateBack) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = TextPrimary)
-                    }
-                },
-                actions = {
-                    IconButton(onClick = onNavigateToSettings) {
-                        Icon(Icons.Default.Settings, contentDescription = "Settings", tint = TextPrimary)
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = DarkBackground)
-            )
-        },
-        containerColor = DarkBackground
-    ) { innerPadding ->
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            when {
-                uiState.isLoading -> item { LoadingState() }
+    LazyColumn(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(LumaBackground),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        when {
+            uiState.isLoading -> item { LoadingState() }
 
-                !uiState.hasLines -> item {
-                    if (uiState.hasPhonePermission) {
-                        NoLinesState()
-                    } else {
-                        PermissionState(onRequestPermission = requestPhonePermission)
-                    }
-                }
-
-                else -> {
-                    item {
-                        LineSelectorCard(
-                            uiState = uiState,
-                            onSelectLine = viewModel::selectLine,
-                            onRequestPermission = requestPhonePermission
-                        )
-                    }
-
-                    if (uiState.transactions.isEmpty()) {
-                        item {
-                            EmptyState(
-                                message = "No messages recorded for this line yet.\nNew messages will appear here automatically."
-                            )
-                        }
-                    } else {
-                        item {
-                            Text(
-                                text = "Messages",
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                color = TextPrimary,
-                                modifier = Modifier.padding(horizontal = 4.dp)
-                            )
-                        }
-                        items(uiState.transactions, key = { it.id }) { transaction ->
-                            LineMessageRow(transaction)
-                        }
-                    }
+            !uiState.hasLines -> item {
+                if (uiState.hasPhonePermission) {
+                    NoLinesState()
+                } else {
+                    PermissionState(onRequestPermission = requestPhonePermission)
                 }
             }
 
-            item { Spacer(modifier = Modifier.height(24.dp)) }
+            else -> {
+                item {
+                    LineSelectorCard(
+                        uiState = uiState,
+                        onSelectLine = viewModel::selectLine,
+                        onRequestPermission = requestPhonePermission
+                    )
+                }
+
+                if (uiState.transactions.isEmpty()) {
+                    item {
+                        EmptyState(
+                            message = "No messages recorded for this line yet.\nNew messages will appear here automatically."
+                        )
+                    }
+                } else {
+                    item {
+                        Text(
+                            text = "Messages",
+                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        )
+                    }
+                    items(uiState.transactions, key = { it.id }) { transaction ->
+                        LineMessageRow(transaction)
+                    }
+                }
+            }
         }
+
+        item { Spacer(modifier = Modifier.height(12.dp)) }
     }
 }
 
@@ -137,22 +119,23 @@ private fun LineSelectorCard(
     onSelectLine: (Int) -> Unit,
     onRequestPermission: () -> Unit
 ) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = DarkSurface),
-        shape = RoundedCornerShape(20.dp),
+    Surface(
+        color = LumaSurfaceContainerLowest,
+        shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, LumaOutlineVariant.copy(alpha = 0.45f)),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(20.dp)) {
             Text(
                 text = "Mobile lines",
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = TextPrimary
+                color = MaterialTheme.colorScheme.onSurface
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Messages received and sent on each SIM.",
                 style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             Spacer(modifier = Modifier.height(16.dp))
 
@@ -163,12 +146,12 @@ private fun LineSelectorCard(
                         onClick = { onSelectLine(line.slot) },
                         shape = SegmentedButtonDefaults.itemShape(index, uiState.lines.size),
                         colors = SegmentedButtonDefaults.colors(
-                            activeContainerColor = EmeraldPrimary.copy(alpha = 0.18f),
-                            activeContentColor = TextPrimary,
-                            activeBorderColor = EmeraldPrimary,
-                            inactiveContainerColor = DarkSurfaceVariant,
-                            inactiveContentColor = TextSecondary,
-                            inactiveBorderColor = BorderColor
+                            activeContainerColor = LumaPrimary,
+                            activeContentColor = LumaOnPrimary,
+                            activeBorderColor = LumaPrimary,
+                            inactiveContainerColor = LumaSurfaceContainerLow,
+                            inactiveContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                            inactiveBorderColor = LumaOutlineVariant
                         ),
                         label = {
                             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -197,24 +180,18 @@ private fun LineSelectorCard(
 
             uiState.selectedLine?.let { line ->
                 Spacer(modifier = Modifier.height(20.dp))
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(1.dp)
-                        .background(BorderColor)
-                )
+                HorizontalDivider(color = LumaOutlineVariant.copy(alpha = 0.5f))
                 Spacer(modifier = Modifier.height(16.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    SummaryStat(label = "Received", amount = uiState.totalReceived, color = TealInflow)
+                    SummaryStat(label = "Received", amount = uiState.totalReceived, color = CashFlowInGreen)
                     SummaryStat(
                         label = "Sent",
                         amount = uiState.totalSent,
-                        color = CoralExpense,
-                        modifier = Modifier,
+                        color = CashFlowOutRed,
                         alignEnd = true
                     )
                 }
@@ -230,7 +207,7 @@ private fun LineSelectorCard(
                         if (uiState.selectedIsTracked) append(" • Tracked line")
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
@@ -252,7 +229,7 @@ private fun SummaryStat(
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
-            color = TextSecondary
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Spacer(modifier = Modifier.height(2.dp))
         Text(
@@ -268,26 +245,26 @@ private fun PermissionBanner(onRequestPermission: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(DarkBackground.copy(alpha = 0.55f))
+            .clip(RoundedCornerShape(14.dp))
+            .background(LumaCreditBannerBg)
             .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             imageVector = Icons.Default.SimCard,
             contentDescription = null,
-            tint = TextMuted,
+            tint = LumaPrimary,
             modifier = Modifier.size(18.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = "Allow phone access to see every SIM line.",
             style = MaterialTheme.typography.bodySmall,
-            color = TextSecondary,
+            color = LumaOnSecondaryFixed,
             modifier = Modifier.weight(1f)
         )
         TextButton(onClick = onRequestPermission) {
-            Text("Allow", color = EmeraldPrimary, fontWeight = FontWeight.Bold)
+            Text("Allow", color = LumaPrimary, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -295,75 +272,79 @@ private fun PermissionBanner(onRequestPermission: () -> Unit) {
 @Composable
 private fun LineMessageRow(transaction: TransactionEntity) {
     val isIncoming = transaction.type == "RECEIVED"
-    val accent = if (isIncoming) TealInflow else CoralExpense
+    val accent = if (isIncoming) CashFlowInGreen else CashFlowOutRed
+    val badgeBg = if (isIncoming) Color(0xFFE6F4EA) else CategoryDiningBg
     val formatter = SimpleDateFormat("dd MMM, hh:mm a", Locale.getDefault())
     val dateString = formatter.format(Date(transaction.timestamp))
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(DarkSurface)
-            .padding(16.dp),
-        verticalAlignment = Alignment.CenterVertically
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = LumaSurfaceContainerLowest,
+        shape = RoundedCornerShape(20.dp),
+        border = BorderStroke(1.dp, LumaOutlineVariant.copy(alpha = 0.4f))
     ) {
-        Box(
-            modifier = Modifier
-                .size(44.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(accent.copy(alpha = 0.15f)),
-            contentAlignment = Alignment.Center
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(
-                imageVector = if (isIncoming) Icons.Default.CallReceived else Icons.Default.CallMade,
-                contentDescription = null,
-                tint = accent,
-                modifier = Modifier.size(22.dp)
-            )
-        }
+            Box(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(badgeBg),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (isIncoming) Icons.Default.CallReceived else Icons.Default.CallMade,
+                    contentDescription = null,
+                    tint = accent,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
 
-        Spacer(modifier = Modifier.width(16.dp))
+            Spacer(modifier = Modifier.width(14.dp))
 
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = transaction.recipient,
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                color = TextPrimary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Text(
-                text = buildString {
-                    if (transaction.senderPhone.isNotBlank()) {
-                        append(transaction.senderPhone)
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = transaction.recipient,
+                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = buildString {
+                        if (transaction.senderPhone.isNotBlank()) {
+                            append(transaction.senderPhone)
+                            append(" • ")
+                        }
+                        append(messageTypeLabel(transaction.type))
                         append(" • ")
-                    }
-                    append(messageTypeLabel(transaction.type))
-                    append(" • ")
-                    append(transaction.provider)
-                    append(" • ")
-                    append(dateString)
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = TextSecondary,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-            Spacer(modifier = Modifier.height(2.dp))
+                        append(transaction.provider)
+                        append(" • ")
+                        append(dateString)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = "Code ${transaction.receiptNumber}",
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
+                    color = LumaOutline
+                )
+            }
+
+            Spacer(modifier = Modifier.width(12.dp))
+
             Text(
-                text = "Code ${transaction.receiptNumber}",
-                style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                color = TextMuted
+                text = (if (isIncoming) "+" else "-") + String.format("KES %,.2f", transaction.amount),
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                color = accent
             )
         }
-
-        Spacer(modifier = Modifier.width(12.dp))
-
-        Text(
-            text = (if (isIncoming) "+" else "-") + String.format("KES %,.2f", transaction.amount),
-            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-            color = accent
-        )
     }
 }
 
@@ -385,7 +366,7 @@ private fun LoadingState() {
             .padding(vertical = 48.dp),
         contentAlignment = Alignment.Center
     ) {
-        CircularProgressIndicator(color = EmeraldPrimary)
+        CircularProgressIndicator(color = LumaPrimary)
     }
 }
 
@@ -398,9 +379,13 @@ private fun PermissionState(onRequestPermission: () -> Unit) {
         action = {
             Button(
                 onClick = onRequestPermission,
-                colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = LumaPrimary,
+                    contentColor = LumaOnPrimary
+                ),
+                shape = RoundedCornerShape(999.dp)
             ) {
-                Text("Allow access", color = DarkBackground, fontWeight = FontWeight.Bold)
+                Text("Allow access", fontWeight = FontWeight.Bold)
             }
         }
     )
@@ -431,33 +416,42 @@ private fun InfoCard(
     message: String,
     action: (@Composable () -> Unit)? = null
 ) {
-    Box(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
-            .background(DarkSurface)
-            .padding(32.dp),
-        contentAlignment = Alignment.Center
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        color = LumaSurfaceContainerLowest,
+        shape = RoundedCornerShape(24.dp),
+        border = BorderStroke(1.dp, LumaOutlineVariant.copy(alpha = 0.45f))
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = TextMuted,
-                modifier = Modifier.size(48.dp)
-            )
+        Column(
+            modifier = Modifier.padding(32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(CircleShape)
+                    .background(LumaCreditBannerBg),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = LumaPrimary,
+                    modifier = Modifier.size(28.dp)
+                )
+            }
             Spacer(modifier = Modifier.height(16.dp))
             Text(
                 text = title,
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = message,
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center
             )
             if (action != null) {

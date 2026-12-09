@@ -1,0 +1,67 @@
+| Receipt No. | Completion Time | Details | Transaction Status | Paid In | Withdrawn | Balance | Synced |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| UKGP51V723 | 2026-11-16 21:23:43 | Transfer from Bank 517819 - IM BANK LIMITED- APP to Customer via API | Completed | 50.00 | — | 7,750.00 | ✅ |
+| UKG822KKGN | 2026-11-16 21:14:37 | Funds received from - 254769***633 MILKA GICHIMU | Completed | 100.00 | — | 7,700.00 | ✅ |
+| UKF7D1VX7Y | 2026-11-15 21:36:21 | Funds received from - 0112***367 JOSHUA KARIUKI | Completed | 100.00 | — | 7,600.00 | ✅ |
+| UKFOD2LDY9 | 2026-11-15 21:03:42 | Funds received from - 254705***829 PAUL KARIUKI | Completed | 100.00 | — | 7,500.00 | ✅ |
+| UKFFV2OVKX | 2026-11-15 15:48:25 | Funds received from - 254703***212 Onesmus(From Zippy Wedding) | Completed | 600.00 | — | 7,400.00 | ✅ |
+| UKFN12G5BM | 2026-11-15 15:21:04 | Funds received from - 254140***617 moses mungai | Completed | 300.00 | — | 6,800.00 | ✅ |
+| UK8IW1VQQK | 2026-11-08 13:27:48 | Funds received from - 254791***937 Ann Mbogo | Completed | 100.00 | — | 6,500.00 | ✅ |
+| UK8HF1WRGD | 2026-11-08 08:16:10 | Funds received from - 0791***280 PRISCILLA WAIGWA | Completed | 200.00 | — | 6,400.00 | ✅ |
+| UK7541W8S9 | 2026-11-07 11:45:29 | Funds received from - 254707***556 PAULINE WANJIKU | Completed | 500.00 | — | 6,200.00 | ✅ |
+| UK4H714C2R | 2026-11-04 17:25:02 | Funds received from - 0745***399 JOEL MBUGUA | Completed | 100.00 | — | 5,700.00 | ✅ |
+| UK27D06UEC | 2026-11-02 15:10:13 | Funds received from - 0112***367 JOSHUA KARIUKI | Completed | 50.00 | — | 5,600.00 | ✅ |
+| UK16B06S2Q | 2026-11-01 14:35:33 | Funds received from - 0700***296 STEPHEN GICHIMU | Completed | 300.00 | — | 5,550.00 | ✅ |
+| UK1AU0OVFQ | 2026-11-01 14:31:59 | Funds received from - 254112***616 TERESIA WANJIRA | Completed | 200.00 | — | 5,250.00 | ✅ |
+| UJU7DBRMLS | 2026-10-30 19:27:43 | Funds received from - 0112***367 JOSHUA KARIUKI | Completed | 150.00 | — | 5,050.00 | ✅ |
+| UJT8111K9E | 2026-10-29 12:47:08 | Funds received from - 254703***166 JULIA LUKA | Completed | 100.00 | — | 4,900.00 | ✅ |
+| UJTBD0F6H4 | 2026-10-29 07:03:41 | Funds received from - 254727***125 Tabitha Mburu | Completed | 100.00 | — | 4,800.00 | ✅ |
+| UJSF4025BH | 2026-10-28 10:39:00 | Funds received from - 254700***482 ESTHER KANGAU | Completed | 100.00 | — | 4,700.00 | ✅ |
+| UJS3S0BG7T | 2026-10-28 08:07:52 | Funds received from - 254799***356 Martha Mwangi | Completed | 200.00 | — | 4,600.00 | ✅ |
+| UJR0MBGEB0 | 2026-10-27 12:24:04 | Funds received from - 254743***601 Sera Mwangi | Completed | 200.00 | — | 4,400.00 | ✅ |
+| UJRP5B59DN | 2026-10-27 11:18:06 | Transfer from Bank 517819 - IM BANK LIMITED- APP to Customer via API | Completed | 150.00 | — | 4,200.00 | ✅ |
+| UJQ8IBR64I | 2026-10-26 22:49:44 | Funds received from - 254790***002 MILKA GICHIMU | Completed | 100.00 | — | 4,050.00 | ✅ |
+| UJQ480MR03 | 2026-10-26 22:44:20 | Funds received from - 254704***441 Peter Waigwa | Completed | 50.00 | — | 3,950.00 | ✅ |
+| UJQBIBNNXF | 2026-10-26 22:35:06 | Funds received from - 254180***390 JOYCE MAINA | Completed | 200.00 | — | 3,900.00 | ✅ |
+| UJQ480MMSB | 2026-10-26 22:25:33 | Funds received from - 254704***441 Peter Waigwa | Completed | 100.00 | — | 3,700.00 | ✅ |
+| UJQ9JBEDPK | 2026-10-26 20:12:54 | Funds received from - 254796***995 Ann Njue | Completed | 100.00 | — | 3,600.00 | ✅ |
+| UJQ9JBE6MP | 2026-10-26 19:58:17 | Funds received from - 254796***995 Ann Njue | Completed | 100.00 | — | 3,500.00 | ✅ |
+| UJQDIBKK4L | 2026-10-26 18:49:56 | Funds received from - 254718***439 Rebecca Murugami | Completed | 50.00 | — | 3,400.00 | ✅ |
+| UJQDIBKIJR | 2026-10-26 18:49:17 | Funds received from - 254718***439 Rebecca Murugami | Completed | 100.00 | — | 3,350.00 | ✅ |
+| UJQKZBPOG7 | 2026-10-26 11:29:35 | Small Business Payment to Customer via API from - 0742***726 Stanley Njihia | Completed | 100.00 | — | 3,250.00 | ✅ |
+| UJPKEBC9BT | 2026-10-25 21:11:19 | Funds received from - 254790***285 Ann Maina | Completed | 200.00 | — | 3,150.00 | ✅ |
+| UJPFV024XR | 2026-10-25 20:19:09 | Funds received from - 254703***212 Onesmus Kamau | Completed | 50.00 | — | 2,950.00 | ✅ |
+| UJP6KB0DNS | 2026-10-25 17:57:30 | Funds received from - 0705***431 EZEKIEL NJORA | Completed | 100.00 | — | 2,900.00 | ✅ |
+| UJPGBAYRL0 | 2026-10-25 17:53:49 | Funds received from - 254746***956 Sophia Wanjiru | Completed | 100.00 | — | 2,800.00 | ✅ |
+| UJP810KMZL | 2026-10-25 17:33:46 | Funds received from - 254703***166 JULIA LUKA | Completed | 50.00 | — | 2,700.00 | ✅ |
+| UJP29037T4 | 2026-10-25 15:53:00 | Funds received from - 254759***822 AMOS KARIUKI | Completed | 200.00 | — | 2,650.00 | ✅ |
+| UJP8V02OYA | 2026-10-25 15:15:25 | Funds received from - 0716***129 SOLOMON NJUNG'E | Completed | 350.00 | — | 2,450.00 | ✅ |
+| UJOH7BNOVP | 2026-10-24 19:10:39 | Funds received from - 0745***399 JOEL MBUGUA | Completed | 100.00 | — | 2,100.00 | ✅ |
+| UJKP5ABV9D | 2026-10-20 17:26:02 | Pay Bill Online to 4645991 - SAFARICOM E-SIM Acc. SAFARICOM E-SIM | Completed | — | -150.00 | 2,000.00 |  |
+| UJIODAW2JM | 2026-10-18 11:30:23 | Funds received from - 254705***829 PAUL KARIUKI | Completed | 150.00 | — | 2,150.00 | ✅ |
+| UJIE8AWNUR | 2026-10-18 08:25:54 | Funds received from - 254740***764 Stephen gichimu | Completed | 50.00 | — | 2,000.00 | ✅ |
+| UJH8IAM00H | 2026-10-17 18:47:32 | Funds received from - 254790***002 MILKA GICHIMU | Completed | 50.00 | — | 1,950.00 | ✅ |
+| UJHKZAOKD5 | 2026-10-17 18:47:01 | Funds received from - 0742***726 Stanley Njihia | Completed | 50.00 | — | 1,900.00 | ✅ |
+| UJHFVAVGPY | 2026-10-17 00:46:31 | Funds received from - 254703***212 Onesmus Kamau | Completed | 100.00 | — | 1,850.00 | ✅ |
+| UJGELAGYA8 | 2026-10-16 17:48:29 | Funds received from - 254794***198 Dennis Kiragu | Completed | 200.00 | — | 1,750.00 | ✅ |
+| UJG81BC6OL | 2026-10-16 16:19:57 | Funds received from - 254703***166 JULIA LUKA | Completed | 50.00 | — | 1,550.00 | ✅ |
+| UJGCZ9ZNM3 | 2026-10-16 16:12:53 | Funds received from - 254721***780 HARUN NJORA | Completed | 200.00 | — | 1,500.00 | ✅ |
+| UJGH7ALH1R | 2026-10-16 09:10:01 | Funds received from - 0745***399 JOEL MBUGUA | Completed | 50.00 | — | 1,300.00 | ✅ |
+| UJGF4AHE41 | 2026-10-16 09:01:17 | Funds received from - 254700***482 ESTHER KANGAU | Completed | 50.00 | — | 1,250.00 | ✅ |
+| UJFIIAD5DP | 2026-10-15 19:12:31 | Funds received from - 0715***315 MARTHA KAMAU | Completed | 100.00 | — | 1,200.00 | ✅ |
+| UJFIWASKGQ | 2026-10-15 17:38:59 | Funds received from - 254791***937 Ann Mbogo | Completed | 100.00 | — | 1,100.00 | ✅ |
+| UJE6K9PMD0 | 2026-10-14 23:22:46 | Funds received from - 0705***431 EZEKIEL NJORA | Completed | 100.00 | — | 1,000.00 | ✅ |
+| UJBE8A48T6 | 2026-10-11 18:44:11 | Funds received from - 254740***764 Stephen gichimu | Completed | 50.00 | — | 900.00 | ✅ |
+| UJB7D9FQJI | 2026-10-11 16:23:45 | Funds received from - 0112***367 JOSHUA KARIUKI | Completed | 50.00 | — | 850.00 | ✅ |
+| UJBDI9PV0C | 2026-10-11 16:22:33 | Funds received from - 254718***439 Rebecca Murugami | Completed | 50.00 | — | 800.00 | ✅ |
+| UJB54AFD0L | 2026-10-11 16:20:49 | Funds received from - 254707***556 PAULINE WANJIKU | Completed | 50.00 | — | 750.00 | ✅ |
+| UJBN19Z47F | 2026-10-11 16:12:34 | Funds received from - 254140***617 moses mungai | Completed | 50.00 | — | 700.00 | ✅ |
+| UJBKZ9X4DU | 2026-10-11 16:09:51 | Small Business Payment to Customer via API from - 0742***726 Stanley Njihia | Completed | 50.00 | — | 650.00 | ✅ |
+| UJBNLA9QR0 | 2026-10-11 16:05:31 | Funds received from - 254797***876 PETER WAIGWA | Completed | 50.00 | — | 600.00 | ✅ |
+| UJBL79IGLB | 2026-10-11 16:02:54 | Funds received from - 254701***555 PRISCILLA WAIGWA | Completed | 50.00 | — | 550.00 | ✅ |
+| UJBGB98QZ7 | 2026-10-11 15:59:59 | Funds received from - 254746***956 Sophia Wanjiru | Completed | 100.00 | — | 500.00 | ✅ |
+| UJBCZ9DVZ5 | 2026-10-11 15:42:55 | Funds received from - 254721***780 HARUN NJORA | Completed | 50.00 | — | 400.00 | ✅ |
+| UJ7DC9HEEG | 2026-10-07 13:41:03 | Funds received from - 254713***674 NANCY CHEGE | Completed | 200.00 | — | 350.00 | ✅ |
+| UJ6FV9MUQI | 2026-10-06 23:36:08 | Funds received from - 254703***212 Onesmus Kamau | Completed | 50.00 | — | 150.00 | ✅ |
+| UJ68I9A2OQ | 2026-10-06 22:20:28 | Funds received from - 254790***002 MILKA GICHIMU | Completed | 50.00 | — | 100.00 | ✅ |
+| UJ5OD9CVZJ | 2026-10-05 20:10:51 | Funds received from - 254705***829 PAUL KARIUKI | Completed | 50.00 | — | 50.00 | ✅ |

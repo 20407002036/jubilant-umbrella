@@ -36,6 +36,7 @@ data class SettingsUiState(
     val trackedSlot: Int = TrackedLinePreferences.SLOT_UNSPECIFIED,
     val trackingMessage: String? = null,
     val sheetSyncEnabled: Boolean = false,
+    val sheetOutSyncEnabled: Boolean = true,
     val sheetSyncUrl: String = "",
     val sheetSyncSecret: String = "",
     val sheetSyncMessage: String? = null,
@@ -153,6 +154,7 @@ class SettingsViewModel @Inject constructor(
     private fun restoreSheetSync() {
         _uiState.value = _uiState.value.copy(
             sheetSyncEnabled = googleSheetSyncPreferences.enabled.value,
+            sheetOutSyncEnabled = googleSheetSyncPreferences.outEnabled.value,
             sheetSyncUrl = googleSheetSyncPreferences.webAppUrl.value,
             sheetSyncSecret = googleSheetSyncPreferences.secret.value
         )
@@ -165,6 +167,15 @@ class SettingsViewModel @Inject constructor(
         )
         // Persist the switch immediately; the endpoint and secret still need Save.
         googleSheetSyncPreferences.setEnabled(enabled)
+    }
+
+    fun onSheetOutSyncEnabledChange(enabled: Boolean) {
+        _uiState.value = _uiState.value.copy(
+            sheetOutSyncEnabled = enabled,
+            sheetSyncMessage = null
+        )
+        // Persist the switch immediately; the endpoint and secret still need Save.
+        googleSheetSyncPreferences.setOutEnabled(enabled)
     }
 
     fun onSheetSyncUrlChange(value: String) {
@@ -202,12 +213,16 @@ class SettingsViewModel @Inject constructor(
             sheetSyncUrl = url,
             sheetSyncSecret = secret,
             sheetSyncMessage = when {
-                !_uiState.value.sheetSyncEnabled ->
-                    "Saved. Turn on sync to start logging incoming payments."
+                !_uiState.value.sheetSyncEnabled && !_uiState.value.sheetOutSyncEnabled ->
+                    "Saved. Turn on at least one sync option to start logging transactions."
                 url.isBlank() ->
                     "Saved. Add the Apps Script web app URL to start."
                 else ->
-                    "Saved. Money received on your tracked line will be added to the sheet."
+                    buildString {
+                        append("Saved. ")
+                        if (_uiState.value.sheetSyncEnabled) append("Money received on your tracked line goes to the ledger. ")
+                        if (_uiState.value.sheetOutSyncEnabled) append("Money out goes to the MoneyOut tab.")
+                    }.trim()
             }
         )
     }

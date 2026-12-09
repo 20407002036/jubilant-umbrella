@@ -10,7 +10,7 @@ import java.net.URL
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Result of attempting to sync one payment to the user's contribution ledger. */
+/** Result of attempting to sync one transaction to the user's Google Sheet. */
 sealed interface SyncOutcome {
     data object Success : SyncOutcome
     data object NotConfigured : SyncOutcome
@@ -20,15 +20,16 @@ sealed interface SyncOutcome {
 }
 
 /**
- * Posts incoming payments to the contribution-ledger Apps Script web app, which
- * matches and allocates the payment in Google Sheets. The request is a plain HTTPS
- * POST so the app needs no Google OAuth or Play Services client.
+ * Posts transactions to the configured Apps Script web app. Incoming payments go
+ * to the contribution ledger; outgoing money goes to its "MoneyOut" tab. The
+ * request is a plain HTTPS POST so the app needs no Google OAuth or Play Services.
  */
 @Singleton
 class IncomeSyncClient @Inject constructor(
     private val preferences: GoogleSheetSyncPreferences
 ) {
 
+    /** Sends an incoming payment to the contribution ledger (existing behaviour). */
     suspend fun send(transaction: TransactionEntity): SyncOutcome = withContext(Dispatchers.IO) {
         if (!preferences.enabled.value) return@withContext SyncOutcome.NotConfigured
         val url = preferences.webAppUrl.value
@@ -36,6 +37,7 @@ class IncomeSyncClient @Inject constructor(
 
         val payload = JSONObject().apply {
             put("token", preferences.secret.value)
+            put("kind", "income")
             put("receiptNumber", transaction.receiptNumber)
             put("sender", transaction.recipient)
             put("senderPhone", transaction.senderPhone)
@@ -43,6 +45,35 @@ class IncomeSyncClient @Inject constructor(
             put("provider", transaction.provider)
             put("timestamp", transaction.timestamp)
             put("rawSms", transaction.originalSms)
+        }
+        post(url, payload)
+    }
+
+    /**
+     * Sends an outgoing payment to the "MoneyOut" tab. The receipt is the upsert
+     * key on the sheet, so re-sending after the user edits the purpose is safe.
+     */
+    suspend fun sendExpense(transaction: TransactionEntity): SyncOutcome = withContext(Dispatchers.IO) {
+        if (!preferences.outEnabled.value) return@withContext SyncOutcome.NotConfigured
+        val url = preferences.webAppUrl.value
+        if (url.isBlank()) return@withContext SyncOutcome.NotConfigured
+
+        val payload = JSONObject().apply {
+            put("token", preferences.secret.value)
+            put("kind", "expense")
+            put("receiptNumber", transaction.receiptNumber)
+            put("amount", transaction.amount)
+            put("provider", transaction.provider)
+            put("timestamp", transaction.timestamp)
+            put("rawSms", transaction.originalSms)
+            put("type", transaction.type)
+            put("recipient", transaction.recipient)
+            put("senderPhone", transaction.senderPhone)
+            put("category", transaction.category)
+            put("balance", transaction.balance)
+            put("fee", transaction.fee)
+            put("simSlot", transaction.simSlot)
+            put("note", transaction.note)
         }
         post(url, payload)
     }
