@@ -249,6 +249,21 @@ fun DetailsScreen(
                                 fontWeight = FontWeight.Bold
                             )
                         }
+                        if (isOutflow && currentTx.note.isBlank()) {
+                            Box(
+                                modifier = Modifier.fillMaxWidth(),
+                                contentAlignment = Alignment.CenterEnd
+                            ) {
+                                TextButton(
+                                    onClick = {
+                                        viewModel.skip()
+                                        onNavigateBack()
+                                    }
+                                ) {
+                                    Text("Not now", color = LumaPrimary, fontWeight = FontWeight.SemiBold)
+                                }
+                            }
+                        }
 
                         Row(
                             modifier = Modifier.fillMaxWidth(),

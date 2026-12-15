@@ -34,8 +34,6 @@ class TransactionRepositoryImpl @Inject constructor(
     override fun getBySim(simSlot: Int): Flow<List<TransactionEntity>> =
         transactionDao.getBySim(simSlot)
 
-    override fun getUnlabeledOutgoing(): Flow<List<TransactionEntity>> =
-        transactionDao.getUnlabeledOutgoing()
 
     override fun getIncomingSumSince(startTime: Long): Flow<Double> =
         transactionDao.getIncomingSumSince(startTime).map { it ?: 0.0 }

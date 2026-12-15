@@ -47,7 +47,8 @@ fun HomeScreen(
     onNavigateToTransactions: () -> Unit,
     onNavigateToDetails: (String) -> Unit,
     onNavigateToIncoming: () -> Unit,
-    onNavigateToSettings: () -> Unit
+    onNavigateToSettings: () -> Unit,
+    onSkipPurpose: () -> Unit
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -75,7 +76,8 @@ fun HomeScreen(
                     PendingPurposeCard(
                         transaction = pending,
                         pendingCount = uiState.pendingPurposeCount,
-                        onLabelClick = { onNavigateToDetails(pending.receiptNumber) }
+                        onLabelClick = { onNavigateToDetails(pending.receiptNumber) },
+                        onSkipClick = onSkipPurpose
                     )
                 }
             }
@@ -170,7 +172,8 @@ fun HomeScreen(
 private fun PendingPurposeCard(
     transaction: TransactionEntity,
     pendingCount: Int,
-    onLabelClick: () -> Unit
+    onLabelClick: () -> Unit,
+    onSkipClick: () -> Unit
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
@@ -206,16 +209,26 @@ private fun PendingPurposeCard(
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = "What was this for? Adding a purpose makes spending reports accurate.",
+                text = "What was this for? Adding a purpose makes spending reports accurate. Skip to leave it uncategorized without another prompt.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            Button(
-                onClick = onLabelClick,
-                colors = ButtonDefaults.buttonColors(containerColor = LumaPrimary, contentColor = LumaOnPrimary),
-                shape = RoundedCornerShape(999.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Text("Add purpose", fontWeight = FontWeight.Bold)
+                Button(
+                    onClick = onLabelClick,
+                    colors = ButtonDefaults.buttonColors(containerColor = LumaPrimary, contentColor = LumaOnPrimary),
+                    shape = RoundedCornerShape(999.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Add purpose", fontWeight = FontWeight.Bold)
+                }
+                TextButton(onClick = onSkipClick) {
+                    Text("Skip", color = LumaPrimary, fontWeight = FontWeight.SemiBold)
+                }
             }
         }
     }

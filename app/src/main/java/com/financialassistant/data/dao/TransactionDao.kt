@@ -35,8 +35,6 @@ interface TransactionDao {
     @Query("SELECT * FROM transactions WHERE simSlot = :simSlot ORDER BY timestamp DESC")
     fun getBySim(simSlot: Int): Flow<List<TransactionEntity>>
 
-    @Query("SELECT * FROM transactions WHERE type != 'RECEIVED' AND type != 'UNKNOWN' AND note = '' ORDER BY timestamp DESC")
-    fun getUnlabeledOutgoing(): Flow<List<TransactionEntity>>
 
     @Query("UPDATE transactions SET simSlot = :simSlot WHERE id = :id")
     suspend fun updateSimSlot(id: Long, simSlot: Int)

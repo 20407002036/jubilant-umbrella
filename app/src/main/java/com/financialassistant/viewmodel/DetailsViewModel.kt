@@ -71,6 +71,15 @@ class DetailsViewModel @Inject constructor(
         _message.value = null
     }
 
+    /** Dismiss the prompt without labeling; the transaction stays uncategorized. */
+    fun skip() {
+        val receipt = _receiptNumber.value
+        if (receipt.isBlank()) return
+        pendingPurposeStore.skip(receipt)
+        purposePromptNotifier.dismiss(receipt)
+        _message.value = "Skipped. This transaction stays uncategorized and won't prompt again."
+    }
+
     /** Saves the purpose locally and, for outgoing money, refreshes the sheet row. */
     fun saveNote() {
         val transaction = transaction.value ?: return
