@@ -41,6 +41,12 @@ interface TransactionDao {
     @Query("UPDATE transactions SET syncedAt = :syncedAt WHERE receiptNumber = :receiptNumber")
     suspend fun markSynced(receiptNumber: String, syncedAt: Long)
 
+    @Query("UPDATE transactions SET note = :note WHERE receiptNumber = :receiptNumber")
+    suspend fun updateNote(receiptNumber: String, note: String)
+
+    @Query("UPDATE transactions SET syncedAt = 0 WHERE receiptNumber = :receiptNumber")
+    suspend fun resetSynced(receiptNumber: String)
+
     @Query("SELECT SUM(amount) FROM transactions WHERE type = 'RECEIVED' AND timestamp >= :startTime")
     fun getIncomingSumSince(startTime: Long): Flow<Double?>
 

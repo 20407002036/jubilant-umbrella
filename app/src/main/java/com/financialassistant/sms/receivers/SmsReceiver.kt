@@ -7,8 +7,9 @@ import android.provider.Telephony
 import com.financialassistant.data.repository.TransactionRepository
 import com.financialassistant.sms.filters.SenderFilter
 import com.financialassistant.sms.parsers.ParserFactory
-import com.financialassistant.sync.IncomeSyncScheduler
+import com.financialassistant.sync.SheetSyncScheduler
 import com.financialassistant.sync.TrackedIncomeFilter
+import com.financialassistant.sync.TrackedOutflowFilter
 import com.financialassistant.tracking.SmsSimSlotResolver
 import com.financialassistant.tracking.TrackedLinePreferences
 import dagger.hilt.android.AndroidEntryPoint
@@ -28,7 +29,7 @@ class SmsReceiver : BroadcastReceiver() {
     lateinit var trackedLinePreferences: TrackedLinePreferences
 
     @Inject
-    lateinit var incomeSyncScheduler: IncomeSyncScheduler
+    lateinit var sheetSyncScheduler: SheetSyncScheduler
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Telephony.Sms.Intents.SMS_RECEIVED_ACTION) {
@@ -54,14 +55,19 @@ class SmsReceiver : BroadcastReceiver() {
                                 val inserted = repository.insertTransaction(transaction)
                                 if (inserted) {
                                     Timber.d("Successfully saved transaction from SMS: ${transaction.receiptNumber}")
-                                    if (TrackedIncomeFilter.shouldSync(
-                                            transactionType = transaction.transactionType.name,
-                                            simSlot = transaction.simSlot,
-                                            trackedNumber = trackedLinePreferences.trackedNumber.value.orEmpty(),
-                                            trackedSlot = trackedLinePreferences.trackedSlot.value
-                                        )
-                                    ) {
-                                        incomeSyncScheduler.enqueue(transaction.receiptNumber)
+                                    val onTrackedLine = TrackedIncomeFilter.shouldSync(
+                                        transactionType = transaction.transactionType.name,
+                                        simSlot = transaction.simSlot,
+                                        trackedNumber = trackedLinePreferences.trackedNumber.value.orEmpty(),
+                                        trackedSlot = trackedLinePreferences.trackedSlot.value
+                                    ) || TrackedOutflowFilter.shouldSync(
+                                        transactionType = transaction.transactionType.name,
+                                        simSlot = transaction.simSlot,
+                                        trackedNumber = trackedLinePreferences.trackedNumber.value.orEmpty(),
+                                        trackedSlot = trackedLinePreferences.trackedSlot.value
+                                    )
+                                    if (onTrackedLine) {
+                                        sheetSyncScheduler.enqueue(transaction.receiptNumber)
                                     }
                                 } else {
                                     Timber.d("Transaction already exists or is invalid: ${transaction.receiptNumber}")

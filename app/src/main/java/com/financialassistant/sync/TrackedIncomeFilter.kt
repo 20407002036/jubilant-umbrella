@@ -1,11 +1,10 @@
 package com.financialassistant.sync
 
-import com.financialassistant.tracking.SmsSimSlotResolver
-import com.financialassistant.tracking.TrackedLinePreferences
-
 /**
  * Decides whether a freshly saved transaction belongs to the incoming payments the
  * user wants mirrored to Google Sheets: money received on the tracked line.
+ *
+ * Outgoing money is handled by [TrackedOutflowFilter] and never passes here.
  */
 object TrackedIncomeFilter {
 
@@ -22,15 +21,10 @@ object TrackedIncomeFilter {
         trackedSlot: Int
     ): Boolean {
         if (transactionType != "RECEIVED") return false
-        if (trackedNumber.isBlank()) return false
-
-        // The receiving SIM could not be resolved. Slot tagging is best-effort on
-        // Android, so accept the payment rather than silently dropping real income.
-        if (simSlot == SmsSimSlotResolver.SLOT_UNKNOWN) return true
-
-        // No slot configured: the tracked number is the only line being monitored.
-        if (trackedSlot == TrackedLinePreferences.SLOT_UNSPECIFIED) return true
-
-        return simSlot == trackedSlot
+        return TrackedLineFilter.belongsToTrackedLine(
+            simSlot = simSlot,
+            trackedNumber = trackedNumber,
+            trackedSlot = trackedSlot
+        )
     }
 }
