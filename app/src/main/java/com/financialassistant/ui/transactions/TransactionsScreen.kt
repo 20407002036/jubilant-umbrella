@@ -148,8 +148,11 @@ fun TransactionsScreen(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             FilterChip(
-                selected = uiState.selectedCategory == null,
-                onClick = { viewModel.onCategorySelected(null) },
+                selected = uiState.selectedCategory == null && !uiState.unlabeledOnly,
+                onClick = {
+                    viewModel.onUnlabeledOnlyChanged(false)
+                    viewModel.onCategorySelected(null)
+                },
                 label = { Text("All", fontWeight = FontWeight.Medium) },
                 shape = RoundedCornerShape(999.dp),
                 colors = FilterChipDefaults.filterChipColors(
@@ -160,7 +163,26 @@ fun TransactionsScreen(
                 ),
                 border = FilterChipDefaults.filterChipBorder(
                     enabled = true,
-                    selected = uiState.selectedCategory == null,
+                    selected = uiState.selectedCategory == null && !uiState.unlabeledOnly,
+                    borderColor = LumaOutlineVariant,
+                    selectedBorderColor = LumaPrimary
+                )
+            )
+
+            FilterChip(
+                selected = uiState.unlabeledOnly,
+                onClick = { viewModel.onUnlabeledOnlyChanged(!uiState.unlabeledOnly) },
+                label = { Text("Unlabeled", fontWeight = FontWeight.Medium) },
+                shape = RoundedCornerShape(999.dp),
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = LumaSurfaceContainerLowest,
+                    labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    selectedContainerColor = LumaPrimary,
+                    selectedLabelColor = LumaOnPrimary
+                ),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = uiState.unlabeledOnly,
                     borderColor = LumaOutlineVariant,
                     selectedBorderColor = LumaPrimary
                 )

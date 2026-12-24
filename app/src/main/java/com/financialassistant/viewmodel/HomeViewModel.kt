@@ -5,6 +5,8 @@ import androidx.lifecycle.viewModelScope
 import com.financialassistant.data.entities.CategoryEntity
 import com.financialassistant.data.entities.TransactionEntity
 import com.financialassistant.data.repository.TransactionRepository
+import com.financialassistant.tracking.PendingPurposeStore
+import com.financialassistant.tracking.PurposePromptNotifier
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -12,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -53,12 +56,16 @@ data class HomeUiState(
     val monthlyIncome: Double = 0.0,
     val monthlyExpenses: Double = 0.0,
     val spendingByCategory: List<CategorySpend> = emptyList(),
+    val pendingPurpose: TransactionEntity? = null,
+    val pendingPurposeCount: Int = 0,
     val isLoading: Boolean = true
 )
 
 @HiltViewModel
 class HomeViewModel @Inject constructor(
-    private val repository: TransactionRepository
+    private val repository: TransactionRepository,
+    private val pendingPurposeStore: PendingPurposeStore,
+    private val purposePromptNotifier: PurposePromptNotifier
 ) : ViewModel() {
 
     private val _reportType = MutableStateFlow(ReportType.EXPENSES)
@@ -70,6 +77,7 @@ class HomeViewModel @Inject constructor(
         repository.getAllCategories().map { it as Any },
         repository.getIncomingSumSince(startOfMonth).map { it as Any },
         repository.getOutgoingSumSince(startOfMonth).map { it as Any },
+        pendingPurposeStore.pendingFlow.map { it as Any },
         _reportType.map { it as Any },
         _timeRange.map { it as Any },
         _selectedBarIndex.map { it as Any }
@@ -79,9 +87,11 @@ class HomeViewModel @Inject constructor(
         val categories = values[1] as List<CategoryEntity>
         val incoming = values[2] as Double
         val outgoing = values[3] as Double
-        val reportType = values[4] as ReportType
-        val timeRange = values[5] as TimeRange
-        val selectedBarIndex = values[6] as Int
+        @Suppress("UNCHECKED_CAST")
+        val pendingReceipts = values[4] as Set<String>
+        val reportType = values[5] as ReportType
+        val timeRange = values[6] as TimeRange
+        val selectedBarIndex = values[7] as Int
 
         val categoryColorMap = categories.associate { it.name to it.colorHex }
 
@@ -113,6 +123,10 @@ class HomeViewModel @Inject constructor(
             monthlyIncome = incoming,
             monthlyExpenses = outgoing,
             spendingByCategory = categorySpendList,
+            pendingPurpose = transactions
+                .filter { it.receiptNumber in pendingReceipts }
+                .maxByOrNull { it.timestamp },
+            pendingPurposeCount = transactions.count { it.receiptNumber in pendingReceipts },
             isLoading = false
         )
     }.stateIn(
@@ -133,6 +147,15 @@ class HomeViewModel @Inject constructor(
 
     fun setSelectedBar(index: Int) {
         _selectedBarIndex.value = index
+    }
+
+    /** Dismiss the prompt for the currently shown transaction without labeling it. */
+    fun skipPendingPurpose() {
+        val receipt = uiState.value.pendingPurpose?.receiptNumber ?: return
+        viewModelScope.launch {
+            pendingPurposeStore.skip(receipt)
+            purposePromptNotifier.dismiss(receipt)
+        }
     }
 
     private fun filterByReportType(

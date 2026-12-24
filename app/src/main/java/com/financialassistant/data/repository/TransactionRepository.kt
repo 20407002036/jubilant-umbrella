@@ -24,6 +24,7 @@ interface TransactionRepository {
     suspend fun getTransactionByReceipt(receiptNumber: String): TransactionEntity?
     suspend fun markTransactionSynced(receiptNumber: String, syncedAt: Long)
     suspend fun updateTransactionNote(receiptNumber: String, note: String)
+    suspend fun updateTransactionCategory(receiptNumber: String, category: String)
     /** Clears the sync flag so the row is queued for a fresh sheet update. */
     suspend fun resetTransactionSynced(receiptNumber: String)
     suspend fun deleteTransaction(transaction: TransactionEntity)

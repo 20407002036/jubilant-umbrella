@@ -105,7 +105,8 @@ fun AppNavigation(
                         },
                         onNavigateToSettings = {
                             navController.navigate(Screen.Settings.route)
-                        }
+                        },
+                        onSkipPurpose = homeViewModel::skipPendingPurpose
                     )
                 }
 

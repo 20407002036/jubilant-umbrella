@@ -10,6 +10,8 @@ import com.financialassistant.sms.parsers.ParserFactory
 import com.financialassistant.sync.SheetSyncScheduler
 import com.financialassistant.sync.TrackedIncomeFilter
 import com.financialassistant.sync.TrackedOutflowFilter
+import com.financialassistant.tracking.PendingPurposeStore
+import com.financialassistant.tracking.PurposePromptNotifier
 import com.financialassistant.tracking.SmsSimSlotResolver
 import com.financialassistant.tracking.TrackedLinePreferences
 import dagger.hilt.android.AndroidEntryPoint
@@ -30,6 +32,12 @@ class SmsReceiver : BroadcastReceiver() {
 
     @Inject
     lateinit var sheetSyncScheduler: SheetSyncScheduler
+
+    @Inject
+    lateinit var pendingPurposeStore: PendingPurposeStore
+
+    @Inject
+    lateinit var purposePromptNotifier: PurposePromptNotifier
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action == Telephony.Sms.Intents.SMS_RECEIVED_ACTION) {
@@ -68,6 +76,18 @@ class SmsReceiver : BroadcastReceiver() {
                                     )
                                     if (onTrackedLine) {
                                         sheetSyncScheduler.enqueue(transaction.receiptNumber)
+                                    }
+
+                                    // Outgoing money needs a "what was this for?" label so reports are accurate.
+                                    if (TrackedOutflowFilter.isOutgoing(transaction.transactionType.name)) {
+                                        pendingPurposeStore.add(transaction.receiptNumber)
+                                        val saved = repository.getTransactionByReceipt(transaction.receiptNumber)
+                                        purposePromptNotifier.promptForPurpose(
+                                            receiptNumber = transaction.receiptNumber,
+                                            amount = transaction.amount,
+                                            merchant = transaction.merchant,
+                                            suggestedCategory = saved?.category.orEmpty()
+                                        )
                                     }
                                 } else {
                                     Timber.d("Transaction already exists or is invalid: ${transaction.receiptNumber}")

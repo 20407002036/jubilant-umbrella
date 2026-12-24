@@ -24,7 +24,8 @@ data class TransactionsUiState(
     val searchQuery: String = "",
     val selectedCategory: String? = null,
     val selectedRecipient: String? = null,
-    val sortOption: SortOption = SortOption.DATE_DESC
+    val sortOption: SortOption = SortOption.DATE_DESC,
+    val unlabeledOnly: Boolean = false
 )
 
 @HiltViewModel
@@ -36,6 +37,7 @@ class TransactionsViewModel @Inject constructor(
     private val _selectedCategory = MutableStateFlow<String?>(null)
     private val _selectedRecipient = MutableStateFlow<String?>(null)
     private val _sortOption = MutableStateFlow(SortOption.DATE_DESC)
+    private val _unlabeledOnly = MutableStateFlow(false)
 
     val uiState: StateFlow<TransactionsUiState> = combine(
         repository.getAllTransactions(),
@@ -43,7 +45,8 @@ class TransactionsViewModel @Inject constructor(
         _searchQuery,
         _selectedCategory,
         _selectedRecipient,
-        _sortOption
+        _sortOption,
+        _unlabeledOnly
     ) { flows ->
         @Suppress("UNCHECKED_CAST")
         val transactions = flows[0] as List<TransactionEntity>
@@ -53,7 +56,8 @@ class TransactionsViewModel @Inject constructor(
         val category = flows[3] as String?
         val recipient = flows[4] as String?
         val sort = flows[5] as SortOption
-        
+        val unlabeledOnly = flows[6] as Boolean
+
         var filteredList = transactions
 
         // Search Filter
@@ -69,6 +73,13 @@ class TransactionsViewModel @Inject constructor(
         // Category Filter
         if (category != null) {
             filteredList = filteredList.filter { it.category == category }
+        }
+
+        // Unlabeled outgoing filter (for optional cleanup of historical data)
+        if (unlabeledOnly) {
+            filteredList = filteredList.filter {
+                it.type != "RECEIVED" && it.note.isBlank()
+            }
         }
 
         // Recipient Filter
@@ -90,7 +101,8 @@ class TransactionsViewModel @Inject constructor(
             searchQuery = search,
             selectedCategory = category,
             selectedRecipient = recipient,
-            sortOption = sort
+            sortOption = sort,
+            unlabeledOnly = unlabeledOnly
         )
     }.stateIn(
         scope = viewModelScope,
@@ -104,6 +116,12 @@ class TransactionsViewModel @Inject constructor(
 
     fun onCategorySelected(category: String?) {
         _selectedCategory.value = category
+        if (category != null) _unlabeledOnly.value = false
+    }
+
+    fun onUnlabeledOnlyChanged(unlabeledOnly: Boolean) {
+        _unlabeledOnly.value = unlabeledOnly
+        if (unlabeledOnly) _selectedCategory.value = null
     }
 
     fun onRecipientSelected(recipient: String?) {
